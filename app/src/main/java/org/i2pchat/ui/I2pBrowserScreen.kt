@@ -98,7 +98,7 @@ fun I2pBrowserScreen(vm: MainVM) {
                 ContextCompat.getMainExecutor(context),
                 Runnable {
                     if (continuation.isActive) continuation.resume(Unit)
-                    else ProxyController.getInstance().clearProxyOverride(ContextCompat.getMainExecutor(context), null)
+                    else ProxyController.getInstance().clearProxyOverride(ContextCompat.getMainExecutor(context), Runnable {})
                 },
             )
         }
@@ -110,7 +110,7 @@ fun I2pBrowserScreen(vm: MainVM) {
             browser.value?.stopLoading()
             browser.value?.destroy()
             browser.value = null
-            ProxyController.getInstance().clearProxyOverride(ContextCompat.getMainExecutor(context), null)
+            ProxyController.getInstance().clearProxyOverride(ContextCompat.getMainExecutor(context), Runnable {})
         }
     }
 
