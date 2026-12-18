@@ -11,8 +11,9 @@ class LocalProxyVerifierTest {
     @Test
     fun acceptsProxyResponseEvenWhenTheRemoteDestinationIsUnavailable() {
         val server = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))
+        server.soTimeout = 5_000
         val port = server.localPort
-        val responder = thread {
+        val responder = thread(isDaemon = true) {
             server.use { listener ->
                 listener.accept().use { socket ->
                     val reader = socket.getInputStream().bufferedReader()
@@ -31,8 +32,9 @@ class LocalProxyVerifierTest {
     @Test
     fun rejectsProxyAuthenticationThatTheBrowserCannotProvide() {
         val server = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))
+        server.soTimeout = 5_000
         val port = server.localPort
-        val responder = thread {
+        val responder = thread(isDaemon = true) {
             server.use { listener ->
                 listener.accept().use { socket ->
                     val reader = socket.getInputStream().bufferedReader()
