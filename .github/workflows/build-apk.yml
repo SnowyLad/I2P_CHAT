@@ -3,7 +3,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -18,22 +18,16 @@ jobs:
           java-version: '17'
 
       - uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Install Android SDK packages
         run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
-
-      - name: Extract project
-        run: |
-          mkdir extracted
-          unzip -q i2p-chat-android-web-project-1.zip -d extracted
-          find extracted -name settings.gradle -o -name settings.gradle.kts
-
-      - name: Build APK
-        run: |
-          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle -o -name settings.gradle.kts | head -1)")
-          gradle -p "$PROJECT_DIR" assembleDebug --stacktrace
+      - name: Test and build APK
+        run: gradle testDebugUnitTest assembleDebug --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
-          name: i2p-chat-apk
-          path: extracted/**/app/build/outputs/apk/debug/*.apk
+          name: i2p-chat-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
